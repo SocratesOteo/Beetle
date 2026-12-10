@@ -4,5 +4,4 @@ public enum DetailState {
     NEW,
     VIEW,
     EDIT,
-
 }

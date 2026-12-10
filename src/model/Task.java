@@ -100,6 +100,7 @@ public class Task {
 
     public static void validTitle(String title) throws InputMismatchException {
         //TODO Finish method that checks if the title is empty.
+
     }
 
 
