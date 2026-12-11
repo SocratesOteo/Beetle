@@ -3,7 +3,7 @@ package ui;
 import javax.swing.*;
 import java.awt.*;
 
-public class TaskListPanel extends JFrame {
+public class TaskListPanel extends JPanel {
     private JPanel rootPanel;
 
     public TaskListPanel() {
