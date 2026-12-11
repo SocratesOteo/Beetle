@@ -21,6 +21,19 @@ public class Task {
     private Instant lastEdited;
     private boolean completed;
 
+    /**
+     * Constructor that defines all the main variables needed and used in
+     *  a single task
+     *
+     * @param id the id that is used to call the task or search for it
+     * @param title the title of the task or the name
+     * @param description the description of the task
+     * @param notes the notes that have been written of the task
+     * @param priority the priority of the task
+     * @param dueDate the date the task needs to be completed by
+     * @param lastEdited the date the task was last edited
+     * @param completed the completed state of the task
+     */
     public Task(UUID id, String title, String description, String notes, Priority priority,
                 LocalDate dueDate, Instant lastEdited, boolean completed) {
 
