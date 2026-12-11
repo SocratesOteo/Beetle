@@ -31,6 +31,8 @@ public class TaskStore {
 
     /**
      * Method that saves the class in the List
+     * updates the in-memory list that is later saved to IO
+     *
      * @param task task being saved
      */
     public void save(Task task) {
