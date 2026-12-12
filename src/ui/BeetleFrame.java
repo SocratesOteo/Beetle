@@ -46,7 +46,10 @@ public class BeetleFrame extends JFrame {
        TaskListPanel taskListPanel = new TaskListPanel(tableModel);
        cards.add(taskListPanel, "Tasks");
 
-       TaskDetailPanel detailPanel = new TaskDetailPanel(this ::showTasks);
+       TaskDetailPanel detailPanel = new TaskDetailPanel(this ::showTasks, updatedTask -> {
+           store.save(updatedTask);
+            tableModel.reload();
+       });
        cards.add(detailPanel, "Task Details");
 
        JButton openButton = new JButton("Open Task");
@@ -57,8 +60,8 @@ public class BeetleFrame extends JFrame {
                return;
            }
 
-           store.findById(selectedId).ifPresent(task -> {
-               detailPanel.showTask(tempTask);
+           store.findById(selectedId).ifPresent(savedTask -> {
+               detailPanel.showTask(savedTask);
                cardLayout.show(cards, "Task Details");
            });
 
