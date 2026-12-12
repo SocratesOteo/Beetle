@@ -20,6 +20,7 @@ public class BeetleFrame extends JFrame {
 
     /**
      * Beetle Frame Method that is the main application page
+     * and presentation methods
      */
     public BeetleFrame() {
         super("Beetle");
@@ -41,7 +42,31 @@ public class BeetleFrame extends JFrame {
 
         // The task table model grabbing the store and cards
         //adding to the list
-        cards.add(new TaskListPanel(tableModel), "Tasks");
+
+       TaskListPanel taskListPanel = new TaskListPanel(tableModel);
+       cards.add(taskListPanel, "Tasks");
+
+       TaskDetailPanel detailPanel = new TaskDetailPanel(this ::showTasks);
+       cards.add(detailPanel, "Task Details");
+
+       JButton openButton = new JButton("Open Task");
+       openButton.addActionListener(e -> {
+           UUID selectedId = taskListPanel.getSelectedTaskId();
+           if (selectedId == null) {
+               JOptionPane.showMessageDialog(this, "Please select a task first");
+               return;
+           }
+
+           store.findById(selectedId).ifPresent(task -> {
+               detailPanel.showTask(tempTask);
+               cardLayout.show(cards, "Task Details");
+           });
+
+       });
+
+        JPanel toolbar = new JPanel();
+        toolbar.add(openButton);
+        taskListPanel.add(toolbar, BorderLayout.NORTH);
 
         add(cards, BorderLayout.CENTER);
         showTasks();
