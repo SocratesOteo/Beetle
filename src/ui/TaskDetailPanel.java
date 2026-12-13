@@ -33,6 +33,13 @@ public class TaskDetailPanel extends JPanel {
     private Task currentTask;
     private DetailState  state = DetailState.VIEW;
 
+    /**
+     * Constructor that presents the details of the task on the
+     * Task detail page
+     *
+     * @param goBack Go back action listener
+     * @param saveTask Save task button functionality
+     */
     public TaskDetailPanel(Runnable goBack, Consumer<Task> saveTask) {
         setLayout(new BorderLayout());
         add(rootPanel, BorderLayout.CENTER);
@@ -50,6 +57,11 @@ public class TaskDetailPanel extends JPanel {
 
     }
 
+    /**
+     * Method that shows the task in the Task details page
+     *
+     * @param task The task of whose details are being displayed.
+     */
     public void showTask(Task task){
         currentTask = task;
         titleField.setText(task.getTitle());
@@ -66,9 +78,17 @@ public class TaskDetailPanel extends JPanel {
 
     }
 
+    /**
+     * Method that sets the editing state, and as a result
+     * prevents certain buttons from being pressed and
+     * whether things can be edited.
+     *
+     * @param state the state which will decide page functionality
+     */
     private void setState(DetailState state){
         this.state = state;
-        boolean editing = this.state == DetailState.EDIT;
+        boolean editing = this.state == DetailState.EDIT || this.state == DetailState.NEW;
+        saveButton.setText(this.state == DetailState.NEW ? "Create Task" : "Save Changes");
 
         titleField.setEditable(editing);
         descriptionArea.setEditable(editing);
@@ -83,6 +103,12 @@ public class TaskDetailPanel extends JPanel {
 
     }
 
+    /**
+     * Method that saves the changes in the EDIT state
+     * and returns the new saved object state
+     *
+     * @param saveTask the task being saved
+     */
     private void saveChanges(Consumer<Task> saveTask) {
         String title = titleField.getText().trim();
         if (title.isEmpty() || title.equals(" ")) {
@@ -115,8 +141,24 @@ public class TaskDetailPanel extends JPanel {
 
         saveTask.accept(updatedTask);
         showTask(updatedTask);
-        
+
     }
+
+    public void showNewTask(){
+        currentTask = null;
+
+        titleField.setText("");
+        descriptionArea.setText("");
+        notesArea.setText("");
+        dueDateField.setText("");
+        priorityBox.setSelectedItem(Priority.MEDIUM);
+        lastEditedLabel.setText("");
+
+        setState(DetailState.NEW);
+
+    }
+
+
 
 
 
