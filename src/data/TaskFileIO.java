@@ -5,17 +5,13 @@ import model.Task;
 
 import java.io.IOException;
 import java.io.Reader;
+import java.io.Writer;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.NoSuchFileException;
-import java.nio.file.Path;
+import java.nio.file.*;
 import java.time.DateTimeException;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Properties;
-import java.util.UUID;
+import java.util.*;
 
 /**
  * Class that handles the File saving and calling management
@@ -84,10 +80,56 @@ public class TaskFileIO {
 
     }
 
-    public void
 
+    // using a string joiner to output from the stream and create directories of files to store data
 
+    /**
+     * Method using a string joiner to output from the stream
+     * and create directories of the files to store the data files
+     *
+     * @param tasks the tasks being parsed and written in the stream
+     * @throws IOException if the file cannot be read or found
+     */
+    public void write(List<Task> tasks) throws IOException {
+        Properties properties = new Properties();
+        StringJoiner ids = new StringJoiner(",");
 
+        for (Task task : tasks) {
+            ids.add(task.getId().toString());
+            String key = "Task." + task.getId() + ".";
+
+            properties.setProperty(key + "title", task.getTitle());
+            properties.setProperty(key + "description", task.getDescription());
+            properties.setProperty(key + "notes", task.getNotes());
+            properties.setProperty(key + "priority", task.getPriority().name());
+            properties.setProperty(key + "dueDate",
+                    task.getDueDate() == null ? "" :  task.getDueDate().toString());
+            properties.setProperty(key + "lastEdited", task.getLastEdited().toString());
+            properties.setProperty(key + "completed", Boolean.toString(task.isCompleted()));
+
+        }
+
+        properties.setProperty("Task.ids", ids.toString());
+
+        Files.createDirectories(filePath.getParent());
+        Path temporaryFile = Files.createTempFile(filePath.getParent(), "tasks-", ".tmp");
+
+        try {
+            try (Writer writer = Files.newBufferedWriter(temporaryFile)) {
+                properties.store(writer, "Beetle tasks");
+            }
+
+            try {
+                Files.move(temporaryFile, filePath, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            } catch (AtomicMoveNotSupportedException e) {
+                Files.move(temporaryFile, filePath, StandardCopyOption.REPLACE_EXISTING);
+            }
+
+        } finally {
+            Files.deleteIfExists(temporaryFile);
+        }
+
+    }
 
 
 
