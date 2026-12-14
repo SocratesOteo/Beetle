@@ -67,7 +67,16 @@ public class BeetleFrame extends JFrame {
 
        });
 
+       JButton newTaskButton = new JButton("New Task");
+       newTaskButton.addActionListener(e -> {
+           detailPanel.showNewTask();
+           cardLayout.show(cards, "Task Details");
+       });
+
+
+
         JPanel toolbar = new JPanel();
+        toolbar.add(newTaskButton);
         toolbar.add(openButton);
         taskListPanel.add(toolbar, BorderLayout.NORTH);
 
