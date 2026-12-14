@@ -8,6 +8,7 @@ import java.awt.*;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
+import java.util.UUID;
 import java.util.function.Consumer;
 
 /**
@@ -50,7 +51,13 @@ public class TaskDetailPanel extends JPanel {
 
         backButton.addActionListener(event -> goBack.run());
         editButton.addActionListener(event -> setState(DetailState.EDIT));
-        cancelButton.addActionListener(event -> showTask(currentTask));
+        cancelButton.addActionListener(event ->{
+                if (state == DetailState.VIEW) {
+                    goBack.run();
+            } else {
+                showTask(currentTask);
+            }
+        });
         saveButton.addActionListener(event -> saveChanges(saveTask));
 
         setState(DetailState.VIEW);
@@ -128,15 +135,19 @@ public class TaskDetailPanel extends JPanel {
             return;
         }
 
+        boolean creating = state == DetailState.NEW;
+        UUID id = creating ? UUID.randomUUID() : currentTask.getId();
+        boolean completed = !creating && currentTask.isCompleted();
+
         Task updatedTask = new Task(
-                currentTask.getId(),
+                id,
                 title,
                 descriptionArea.getText(),
                 notesArea.getText(),
                 (Priority) priorityBox.getSelectedItem(),
                 dueDate,
                 Instant.now(),
-                currentTask.isCompleted()
+                completed
         );
 
         saveTask.accept(updatedTask);
