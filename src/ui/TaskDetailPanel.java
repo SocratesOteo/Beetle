@@ -155,6 +155,11 @@ public class TaskDetailPanel extends JPanel {
 
     }
 
+    /**
+     * Method that shows the page for a new task when
+     * the new task button is clicked.
+     *
+     */
     public void showNewTask(){
         currentTask = null;
 
