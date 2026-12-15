@@ -5,6 +5,7 @@ import model.Task;
 
 import javax.swing.*;
 import java.awt.*;
+import java.io.UncheckedIOException;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
@@ -150,8 +151,13 @@ public class TaskDetailPanel extends JPanel {
                 completed
         );
 
-        saveTask.accept(updatedTask);
-        showTask(updatedTask);
+        try{
+            saveTask.accept(updatedTask);
+            showTask(updatedTask);
+        } catch (UncheckedIOException e) {
+            JOptionPane.showMessageDialog(this,
+                    "Task could not be saved.\n" + e.getCause().getMessage());
+        }
 
     }
 

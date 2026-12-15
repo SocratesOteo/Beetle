@@ -2,6 +2,7 @@ package data;
 
 import model.Task;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -16,6 +17,30 @@ import java.util.UUID;
  */
 public class TaskStore {
     private List<Task> tasks = new ArrayList<>();
+    private TaskFileIO fileIO;
+
+    /**
+     * Task store constructor that requires an object of TaskFileIO to be
+     * initialized
+     * @param fileIO the file being used to save the task store data
+     */
+    public TaskStore(TaskFileIO fileIO) {
+        this.fileIO = fileIO;
+    }
+
+    /**
+     * Method that loads the task data from teh fileIO
+     *
+     * @throws IOException if the file being loaded cannot be found or loaded properly
+     */
+    public void load() throws IOException {
+        List<Task> loadedTasks = fileIO.read();
+        tasks.clear();
+        tasks.addAll(loadedTasks);
+    }
+
+
+
 
     /**
      * Method that looks for and returns a copy of the
@@ -43,19 +68,28 @@ public class TaskStore {
     }
 
     /**
-     * Method that saves the class in the List
-     * updates the in-memory list that is later saved to IO
+     * Method that saves the task data to a file that is written to
      *
-     * @param task task being saved
+     * @param task being saved and written to the file
+     * @throws IOException if file cannot be found or file cannot be read.
      */
-    public void save(Task task) {
+    public void save(Task task) throws IOException {
+        List<Task> updatedTasks = new ArrayList<>(tasks);
+        updatedTasks.removeIf(existingTask -> existingTask.getId().equals(task.getId()));
+
+        int position = tasks.size();
         for (int index = 0; index < tasks.size(); index++) {
             if (tasks.get(index).getId().equals(task.getId())) {
-                tasks.set(index, task);
-                return;
+                position = index;
+                break;
             }
         }
-        tasks.add(task);
+
+        updatedTasks.add(position, task);
+        fileIO.write(updatedTasks);
+        tasks.clear();
+        tasks.addAll(updatedTasks);
+
     }
 
 

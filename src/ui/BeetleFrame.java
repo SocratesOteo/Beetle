@@ -1,11 +1,15 @@
 package ui;
 
+import data.TaskFileIO;
 import data.TaskStore;
 import model.Priority;
 import model.Task;
 
 import javax.swing.*;
 import java.awt.*;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Paths;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
@@ -15,29 +19,20 @@ public class BeetleFrame extends JFrame {
     private JPanel cards = new JPanel(cardLayout);
 
     //store that keeps the tasks inside
-    private TaskStore store = new TaskStore();
+    private TaskStore store = new TaskStore(new TaskFileIO(
+            Paths.get(System.getProperty("user.home"), ".beetle", "tasks.properties")
+    ));
 
 
     /**
      * Beetle Frame Method that is the main application page
      * and presentation methods
      */
-    public BeetleFrame() {
+    public BeetleFrame() throws IOException {
         super("Beetle");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        //Temporary task used for testing
-        Task tempTask =  new Task(UUID.randomUUID(),"Finish Beetle App",
-                "Finish And Work on the Beetle App",
-                "",
-                Priority.HIGH,
-                LocalDate.now().plusDays(2),
-                Instant.now(),
-                false
-                );
 
-
-
-        store.save(tempTask);
+        store.load();
         TaskTableModel tableModel = new TaskTableModel(store);
 
         // The task table model grabbing the store and cards
@@ -47,37 +42,18 @@ public class BeetleFrame extends JFrame {
        cards.add(taskListPanel, "Tasks");
 
        TaskDetailPanel detailPanel = new TaskDetailPanel(this ::showTasks, updatedTask -> {
-           store.save(updatedTask);
-            tableModel.reload();
+            try {
+                store.save(updatedTask);
+                tableModel.reload();
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
        });
+
        cards.add(detailPanel, "Task Details");
 
-       JButton openButton = new JButton("Open Task");
-       openButton.addActionListener(e -> {
-           UUID selectedId = taskListPanel.getSelectedTaskId();
-           if (selectedId == null) {
-               JOptionPane.showMessageDialog(this, "Please select a task first");
-               return;
-           }
-
-           store.findById(selectedId).ifPresent(savedTask -> {
-               detailPanel.showTask(savedTask);
-               cardLayout.show(cards, "Task Details");
-           });
-
-       });
-
-       JButton newTaskButton = new JButton("New Task");
-       newTaskButton.addActionListener(e -> {
-           detailPanel.showNewTask();
-           cardLayout.show(cards, "Task Details");
-       });
-
-
-
-        JPanel toolbar = new JPanel();
-        toolbar.add(newTaskButton);
-        toolbar.add(openButton);
+       //toolbar for each task that is being displayed
+        JPanel toolbar = getToolbar(taskListPanel, detailPanel);
         taskListPanel.add(toolbar, BorderLayout.NORTH);
 
         add(cards, BorderLayout.CENTER);
@@ -85,6 +61,44 @@ public class BeetleFrame extends JFrame {
 
         setSize(600,300);
         setLocationRelativeTo(null);
+
+    }
+
+    /**
+     * Extracted method for the open button for the tasks on the
+     * main beetle task methods
+     *
+     * @param taskListPanel task list panel that displays each task
+     * @param detailPanel details panels functionality for the task
+     * @return the toolbar for the task
+     */
+    private JPanel getToolbar(TaskListPanel taskListPanel, TaskDetailPanel detailPanel) {
+        JButton openButton = new JButton("Open Task");
+        openButton.addActionListener(e -> {
+            UUID selectedId = taskListPanel.getSelectedTaskId();
+            if (selectedId == null) {
+                JOptionPane.showMessageDialog(this, "Please select a task first");
+                return;
+            }
+
+            store.findById(selectedId).ifPresent(savedTask -> {
+                detailPanel.showTask(savedTask);
+                cardLayout.show(cards, "Task Details");
+            });
+
+        });
+
+        JButton newTaskButton = new JButton("New Task");
+        newTaskButton.addActionListener(e -> {
+            detailPanel.showNewTask();
+            cardLayout.show(cards, "Task Details");
+        });
+
+
+        JPanel toolbar = new JPanel();
+        toolbar.add(newTaskButton);
+        toolbar.add(openButton);
+        return toolbar;
     }
 
     /**
@@ -96,7 +110,14 @@ public class BeetleFrame extends JFrame {
     }
 
     public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> new BeetleFrame().setVisible(true));
+        SwingUtilities.invokeLater(() ->{
+            try {
+                new BeetleFrame().setVisible(true);
+            } catch (IOException e) {
+                JOptionPane.showMessageDialog(null,
+                        "Could not load Beetle tasks.\n" + e.getMessage());
+            }
+        });
     }
 
 
