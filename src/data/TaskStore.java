@@ -3,6 +3,7 @@ package data;
 import model.Task;
 
 import java.io.IOException;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -91,6 +92,35 @@ public class TaskStore {
         tasks.addAll(updatedTasks);
 
     }
+
+    /**
+     * Method that looks up the latest task by id and saves it with a new task details
+     * checking or unchecking done saves the latest instant/Last Edited.
+     *
+     * @param id
+     * @param completed
+     * @throws IOException
+     */
+    public void setCompleted(UUID id, boolean completed) throws IOException {
+        Task task = findById(id).orElseThrow(() ->
+                new IllegalArgumentException("No task found with ID: " + id )
+        );
+        save(new Task(
+                task.getId(),
+                task.getTitle(),
+                task.getDescription(),
+                task.getNotes(),
+                task.getPriority(),
+                task.getDueDate(),
+                Instant.now(),
+                completed
+        ));
+
+
+
+    }
+
+
 
 
 
