@@ -14,17 +14,47 @@ public class AppSettings {
     private Color textColor;
 
     /**
-     * Constructor that implements the base settings for the main view of the apps
+     * Constructor that initializes the AppSetting object
      *
-     *
+     * @param textSize the size of the text
+     * @param backgroundColor the color of the background
+     * @param textColor the color of the text
      */
-    public AppSettings() {
-        this.textSize = 16;
-        this.backgroundColor = new Color(0, 10, 0, 0);
-        this.textColor = new Color(232, 246, 250, 0);
+    public AppSettings(int textSize, Color backgroundColor, Color textColor) {
+        this.textSize = textSize;
+        this.backgroundColor = backgroundColor;
+        this.textColor = textColor;
     }
 
+    /**
+     * Method that establishes the default settings
+     * @return the default settings
+     */
+    public static AppSettings defaultSettings(){
+        return new AppSettings(14, new Color(0xF4F8F5), new Color(0x20332B));
+    }
 
+    /**
+     * Method that gets the size of the text
+     * @return the size of the text
+     */
+    public int getTextSize() {
+        return textSize;
+    }
 
+    /**
+     * Method that gets the background colors
+     * @return the background color
+     */
+    public Color getBackgroundColor() {
+        return backgroundColor;
+    }
 
+    /**
+     * Method that gets the Text Color
+     * @return the text color
+     */
+    public Color getTextColor() {
+        return textColor;
+    }
 }

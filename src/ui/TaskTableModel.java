@@ -3,7 +3,9 @@ package ui;
 import data.TaskStore;
 import model.Task;
 
+import javax.swing.*;
 import javax.swing.table.AbstractTableModel;
+import java.io.IOException;
 import java.util.List;
 
 /**
@@ -86,6 +88,55 @@ public class TaskTableModel extends AbstractTableModel {
         };
 
     }
+
+    /**
+     * Method that checks if the cell is able to be changed on the task
+     * and gets where the location is.
+     *
+     * @param row of the task
+     * @param column of the task
+     * @return that the column is equal to 0 to confirm if the cell is editable
+     */
+    public boolean isCellEditable(int row, int column) {
+        return column == 0;
+    }
+
+    /**
+     * Method that sets the value of the completed in the task
+     *
+     * @param value   value to assign to cell
+     * @param row   row of cell
+     * @param column  column of cell
+     */
+    @Override
+    public void setValueAt(Object value, int row, int column) {
+        if (column == 0 && value instanceof Boolean) {
+            setCompleted(row, (Boolean) value);
+
+        }
+    }
+
+    /**
+     * Method that updates the done check in the file, and displays it
+     * in the main page
+     *
+     * @param modelRow the model being checked
+     * @param completed the boolean state being confirmed
+     */
+    public void setCompleted(int modelRow, boolean completed){
+        Task task = getTaskAt(modelRow);
+
+        try {
+            store.setCompleted(task.getId(), completed);
+            rows =  store.findAll();
+            fireTableCellUpdated(modelRow, 0);
+        } catch (IOException e) {
+            JOptionPane.showMessageDialog(null,
+                    "Could not updated the task\n" + e.getMessage());
+        }
+
+    }
+
 
     /**
      * Method to filter through and return a task in the List
