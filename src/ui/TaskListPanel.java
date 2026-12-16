@@ -2,6 +2,7 @@ package ui;
 
 import java.util.UUID;
 import javax.swing.*;
+import javax.swing.table.DefaultTableCellRenderer;
 import java.awt.*;
 
 
@@ -22,6 +23,41 @@ public class TaskListPanel extends JPanel {
         setLayout(new BorderLayout());
         add(rootPanel, BorderLayout.CENTER);
         taskTable.setModel(model);
+        taskTable.getColumnModel().getColumn(2).setCellRenderer(
+                new DefaultTableCellRenderer() {
+
+                    @Override
+                    public Component getTableCellRendererComponent(
+                            JTable table, Object value, boolean isSelected,
+                            boolean hasFocus, int row, int column){
+                        super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
+
+                        if (isSelected){
+                            return this;
+                        }
+
+                        setForeground(table.getForeground());
+                        setBackground(table.getBackground());
+
+                        if("HIGH".equals(value)){
+                            setForeground(new Color(0x8B302d));
+                            setBackground(new Color(0xF9E3E1));
+                        } else if("MEDIUM".equals(value)){
+                            setForeground(new Color(0x704B0B));
+                            setBackground(new Color(0xFFF0D1));
+                        } else if("LOW".equals(value)){
+                            setForeground(new Color(0x3D5265));
+                            setBackground(new Color(0xE8EFF5));
+                        }
+                        return this;
+
+
+                    }
+
+                }
+        );
+
+
     }
 
     /**

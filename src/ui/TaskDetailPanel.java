@@ -62,6 +62,15 @@ public class TaskDetailPanel extends JPanel {
         saveButton.addActionListener(event -> saveChanges(saveTask));
 
         setState(DetailState.VIEW);
+        JPanel actions =  new JPanel(new FlowLayout(FlowLayout.LEADING, 8, 4));
+        actions.setBorder(BorderFactory.createEmptyBorder(4, 8, 6, 8));
+        actions.add(backButton);
+        actions.add(editButton);
+        actions.add(saveButton);
+        actions.add(cancelButton);
+
+        add(actions, BorderLayout.PAGE_END);
+
 
     }
 

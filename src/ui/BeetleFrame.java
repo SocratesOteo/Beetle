@@ -71,7 +71,7 @@ public class BeetleFrame extends JFrame {
 
        //toolbar for each task that is being displayed
         JPanel toolbar = getToolbar(taskListPanel, detailPanel, settingsPanel);
-        taskListPanel.add(toolbar, BorderLayout.NORTH);
+        taskListPanel.add(toolbar, BorderLayout.PAGE_START);
 
         add(cards, BorderLayout.CENTER);
         showTasks();
@@ -119,7 +119,13 @@ public class BeetleFrame extends JFrame {
         });
 
 
-        JPanel toolbar = new JPanel();
+        JPanel toolbar = new JPanel(new FlowLayout(FlowLayout.LEADING, 8, 4));
+        toolbar.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(0xCCDCD2)),
+                BorderFactory.createEmptyBorder(6, 8, 6, 8)
+        ));
+
+
         toolbar.add(newTaskButton);
         toolbar.add(openButton);
         toolbar.add(settingsButton);
